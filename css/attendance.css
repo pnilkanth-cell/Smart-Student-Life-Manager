@@ -1,0 +1,114 @@
+/* ==========================================================
+   attendance.css — styles used ONLY by attendance.html
+   (The summary grid, form grid, alert and empty state are in
+    style.css because other pages use them too.)
+
+   Sections:
+   1. Subject grid
+   2. Subject card
+   3. Progress bar
+   ========================================================== */
+
+
+/* ---------- 1. SUBJECT GRID ----------
+   auto-fill (not auto-fit) keeps a single card at normal width
+   instead of stretching it across the whole page.
+   min(100%, 280px) stops a card overflowing on very narrow phones. */
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-4);
+}
+
+
+/* ---------- 2. SUBJECT CARD ----------
+   The white box comes from .card (style.css).
+   Here we only arrange what is inside it, top to bottom. */
+.subject-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Inside a card, spacing comes from "gap", so remove default paragraph margins */
+.subject-card p {
+  margin: 0;
+}
+
+/* Subject name on the left, status badge on the right */
+.subject-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.subject-name {
+  margin: 0;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;      /* a long word wraps instead of breaking the card */
+}
+
+.subject-card-header .badge {
+  flex-shrink: 0;               /* the badge never gets squeezed */
+  white-space: nowrap;
+}
+
+.subject-percentage {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* The advice line: "Attend the next 12 lectures..." */
+.subject-message {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  background-color: var(--bg);
+  border-radius: var(--radius-sm);
+}
+
+/* Colour variants. They come AFTER .subject-message on purpose:
+   with equal specificity the later rule wins. */
+.message-success { background-color: var(--success-light); color: var(--success); }
+.message-warning { background-color: var(--warning-light); color: var(--warning); }
+.message-danger  { background-color: var(--danger-light);  color: var(--danger); }
+.message-info    { background-color: var(--info-light);    color: var(--info); }
+
+/* Button row. margin-top: auto pushes it to the bottom of the card,
+   so buttons line up even when neighbouring cards have different heights.
+   flex: 1 1 auto lets buttons share each row evenly when they wrap. */
+.subject-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.subject-actions .btn {
+  flex: 1 1 auto;
+}
+
+
+/* ---------- 3. PROGRESS BAR ----------
+   .progress is the grey track. .progress-bar is the coloured fill.
+   JavaScript sets the fill's width, e.g. style="width: 75%". */
+.progress {
+  height: 10px;
+  overflow: hidden;             /* clips the fill to the rounded track */
+  background-color: var(--border);
+  border-radius: 999px;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.progress-success { background-color: var(--success); }
+.progress-warning { background-color: #f59e0b; }   /* brighter amber: --warning is dark because it is meant for text */
+.progress-danger  { background-color: var(--danger); }
+.progress-info    { background-color: var(--info); }

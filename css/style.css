@@ -1,0 +1,635 @@
+/* ==========================================================
+   style.css — Shared styles used by EVERY page
+
+   Sections:
+   1. Design tokens (CSS variables)
+   2. Base / reset
+   3. Typography
+   4. Buttons
+   5. Cards
+   6. Forms
+   7. Badges
+   ========================================================== */
+
+
+/* ---------- 1. DESIGN TOKENS ----------
+   Variables are declared on :root (the whole page).
+   Use them anywhere with var(--name).                      */
+:root {
+  /* Brand color */
+  --primary: #0d9488;
+  --primary-hover: #4338ca;
+  --primary-light: #eef2ff;
+  --primary-ring: #c7d2fe;      /* soft glow around focused elements */
+
+  /* Status colors (each has a strong and a light version) */
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --warning: #b45309;
+  --warning-light: #fef3c7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --info: #0369a1;
+  --info-light: #e0f2fe;
+
+  /* Neutral colors */
+  --bg: #f5f7fb;                /* page background */
+  --surface: #ffffff;           /* cards, inputs */
+  --border: #e5e7eb;
+  --text: #1f2937;
+  --text-muted: #6b7280;
+
+  /* Typography: a "font stack" uses the first font the device has */
+  --font-main: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --text-sm: 0.875rem;          /* 14px */
+  --text-base: 1rem;            /* 16px */
+  --text-lg: 1.25rem;           /* 20px */
+  --text-xl: 1.5rem;            /* 24px */
+  --text-2xl: 2rem;             /* 32px */
+
+  /* Spacing scale: keeps gaps consistent */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Shape and effects */
+  --radius: 12px;               /* cards */
+  --radius-sm: 8px;             /* buttons, inputs */
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --transition: 0.2s ease;
+}
+
+
+/* ---------- 2. BASE / RESET ----------
+   Browsers add default spacing. We remove the surprises.   */
+
+/* border-box makes width include padding, so layouts don't overflow */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+
+/* ---------- 3. TYPOGRAPHY ---------- */
+h1, h2, h3 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+h1 { font-size: var(--text-2xl); }
+h2 { font-size: var(--text-xl); }
+h3 { font-size: var(--text-lg); }
+
+p {
+  margin: 0 0 var(--space-4);
+}
+
+/* Small "helper" classes we can add to any element */
+.text-muted { color: var(--text-muted); }
+.text-sm    { font-size: var(--text-sm); }
+
+
+/* ---------- 4. BUTTONS ----------
+   Usage: <button class="btn btn-primary">Save</button>
+   .btn = shared shape. .btn-primary etc. = the color variant. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.6rem 1.2rem;
+  font-family: inherit;          /* buttons ignore the page font unless told */
+  font-size: var(--text-base);
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition), box-shadow var(--transition);
+}
+
+/* Visible outline when navigating with the keyboard (accessibility) */
+.btn:focus-visible {
+  outline: 3px solid var(--primary-ring);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg);
+}
+
+.btn-danger {
+  background-color: var(--danger-light);
+  color: var(--danger);
+}
+.btn-danger:hover:not(:disabled) {
+  background-color: #fecaca;
+}
+
+/* Smaller button for table rows and list items */
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: var(--text-sm);
+}
+
+
+/* ---------- 5. CARDS ----------
+   A card is a white box with a soft shadow. We use cards everywhere. */
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-6);
+}
+
+/* Dashboard summary card: a small label above a big number */
+.stat-label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.stat-value {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+
+/* ---------- 6. FORMS ----------
+   Structure we will always use:
+   <div class="form-group">
+     <label class="form-label" for="id">Text</label>
+     <input class="form-control" id="id">
+     <small class="form-error"></small>
+   </div>                                                   */
+.form-group {
+  margin-bottom: var(--space-4);
+}
+
+.form-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* One class styles inputs, dropdowns (select) and textareas */
+.form-control {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font-family: inherit;
+  font-size: var(--text-base);
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+textarea.form-control {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* JavaScript will add this class when the input is invalid */
+.form-control.input-error {
+  border-color: var(--danger);
+}
+
+.form-error {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+/* :empty means "has no text". An empty error message takes no space,
+   so JavaScript only has to set the text to show or clear an error. */
+.form-error:empty {
+  display: none;
+}
+
+
+/* ---------- 7. BADGES ----------
+   Small colored pills for statuses: High, Pending, Safe...  */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;          /* very large radius = pill shape */
+}
+
+.badge-success { background-color: var(--success-light); color: var(--success); }
+.badge-warning { background-color: var(--warning-light); color: var(--warning); }
+.badge-danger  { background-color: var(--danger-light);  color: var(--danger); }
+.badge-info    { background-color: var(--info-light);    color: var(--info); }
+
+/* ==========================================================
+   8. APP LAYOUT — sidebar, top bar, content area
+   Mobile-first: the rules below are for phones.
+   Bigger screens are handled by the @media blocks at the end.
+   ========================================================== */
+
+:root {
+  --sidebar-width: 260px;
+}
+
+/* ---------- Sidebar ----------
+   On phones it is parked off-screen to the left (translateX(-100%)).
+   Adding the class "open" slides it back into view.
+   visibility: hidden also stops keyboard users from tabbing
+   into links they cannot see.                                */
+.sidebar {
+  position: fixed;               /* stays in place while the page scrolls */
+  top: 0;
+  bottom: 0;                     /* top + bottom = full height */
+  left: 0;
+  z-index: 200;                  /* sits above the overlay and top bar */
+  width: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  border-right: 1px solid var(--border);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform var(--transition), visibility var(--transition);
+}
+
+.sidebar.open {
+  transform: translateX(0);
+  visibility: visible;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-icon {
+  font-size: 1.5rem;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-3);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.7rem 1rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;         /* removes the default link underline */
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.nav-link:hover {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* The link for the page you are currently on */
+.nav-link.active {
+  background-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.nav-link:focus-visible {
+  outline: 3px solid var(--primary-ring);
+  outline-offset: 2px;
+}
+
+.nav-icon {
+  width: 1.5rem;
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+/* margin-top: auto pushes the footer to the bottom of the sidebar */
+.sidebar-footer {
+  margin-top: auto;
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Dark overlay (phones only) ----------
+   Covers the page while the sidebar is open. Clicking it closes the menu. */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;                      /* shortcut for top, right, bottom, left = 0 */
+  z-index: 150;
+  background-color: rgba(17, 24, 39, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition), visibility var(--transition);
+}
+
+.sidebar-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky;              /* scrolls normally, then sticks to the top */
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font-size: 1.25rem;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.menu-toggle:hover {
+  background-color: var(--bg);
+}
+
+.menu-toggle:focus-visible {
+  outline: 3px solid var(--primary-ring);
+  outline-offset: 2px;
+}
+
+.page-title {
+  flex: 1;                       /* takes all free space, pushing the date right */
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.topbar-date {
+  display: none;                 /* hidden on small phones to save space */
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* ---------- Content area ---------- */
+.content {
+  max-width: 1200px;             /* stops content stretching too wide on big monitors */
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+/* ---------- Tablet: 600px and wider ---------- */
+@media (min-width: 600px) {
+  .topbar-date {
+    display: block;
+  }
+
+  .content {
+    padding: var(--space-6);
+  }
+}
+
+/* ---------- Desktop: 900px and wider ----------
+   The sidebar becomes permanent and the page shifts right to make room. */
+@media (min-width: 900px) {
+  .sidebar {
+    transform: none;
+    visibility: visible;
+  }
+
+  .main-area {
+    margin-left: var(--sidebar-width);
+  }
+
+  /* No hamburger button or overlay is needed on desktop */
+  .menu-toggle,
+  .sidebar-overlay {
+    display: none;
+  }
+
+  .topbar {
+    padding: var(--space-4) var(--space-8);
+  }
+
+  .page-title {
+    font-size: var(--text-xl);
+  }
+
+  .content {
+    padding: var(--space-8);
+  }
+}
+
+/* ==========================================================
+   9. SHARED PAGE COMPONENTS
+   Used by more than one module (attendance, expenses, tasks).
+   ========================================================== */
+
+/* The HTML "hidden" attribute normally hides an element, but any
+   CSS "display" rule we write later would beat it and the element
+   would reappear. !important makes sure "hidden" always wins. */
+[hidden] {
+  display: none !important;
+}
+
+/* Spacing between the big blocks of a page */
+.page-section {
+  margin-bottom: var(--space-6);
+}
+
+
+/* ---------- Summary strip ----------
+   auto-fit = "fit as many 200px-minimum columns as possible",
+   the same trick as the Step 2 test page. */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+
+/* ---------- Form grid ----------
+   1 column on phones, 2 on tablets, 4 on big screens.
+   We use fixed column counts (not auto-fit) so form fields line up
+   predictably. minmax(0, 1fr) stops wide inputs from stretching a column.
+   Rows are spaced by each .form-group's own bottom margin. */
+.form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 600px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1400px) {
+  .form-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+
+/* ---------- Alert box ----------
+   Usage: <div class="alert alert-danger"></div>
+   Like .form-error, an EMPTY alert is hidden automatically, so
+   JavaScript only has to set or clear the text. */
+.alert {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.alert:empty {
+  display: none;
+}
+
+.alert-danger {
+  background-color: var(--danger-light);
+  color: var(--danger);
+  border-color: #fecaca;
+}
+
+
+/* ---------- Empty state ----------
+   The friendly box shown when a list has no items yet. */
+.empty-state {
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+}
+
+.empty-icon {
+  margin: 0 0 var(--space-2);
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.empty-state p:last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================
+   10. MODAL (pop-up window)
+   Built on the browser's own <dialog> element.
+   Used by Edit (5.6) and Delete confirmation (5.7), and later
+   by the Expenses and Tasks pages.
+   ========================================================== */
+
+/* IMPORTANT: never add a "display" rule to .modal. The browser hides a
+   closed dialog with its own "display: none", and ours would override
+   it, leaving the pop-up visible all the time. */
+.modal {
+  width: min(480px, calc(100% - 2rem));   /* never wider than the screen */
+  padding: var(--space-6);
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* The dark layer behind the pop-up. The browser creates it for us. */
+.modal::backdrop {
+  background-color: rgba(17, 24, 39, 0.45);
+}
+
+.modal h2 {
+  margin-bottom: var(--space-4);
+}
+
+/* Two fields side by side (Attended and Missed) */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-4);
+}
+
+/* Cancel and Save, aligned to the right */
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* Stop the page behind from scrolling while a pop-up is open.
+   :has() means "a body that contains an open dialog". */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* A long unbroken word (like a 50-letter subject name) must wrap
+   instead of stretching the box it is in. */
+.modal p,
+.alert {
+  overflow-wrap: anywhere;
+}

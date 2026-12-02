@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – Smart Student Life Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== SIDEBAR: same on every page ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon" aria-hidden="true">🎓</span>
+      <span>Student Life Manager</span>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <!-- The current page's link gets class "active" and aria-current="page" -->
+      <a href="index.html" class="nav-link active" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">📊</span> Dashboard
+      </a>
+      <a href="attendance.html" class="nav-link">
+        <span class="nav-icon" aria-hidden="true">📅</span> Attendance
+      </a>
+      <a href="expenses.html" class="nav-link">
+        <span class="nav-icon" aria-hidden="true">💰</span> Expenses
+      </a>
+      <a href="tasks.html" class="nav-link">
+        <span class="nav-icon" aria-hidden="true">📝</span> Assignments &amp; Tasks
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">Your data is saved in this browser.</div>
+  </aside>
+
+  <!-- Dark layer behind the sidebar on phones -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- ===== MAIN AREA: top bar + page content ===== -->
+  <div class="main-area">
+
+    <header class="topbar">
+      <button type="button" class="menu-toggle" id="menu-toggle"
+              aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <h1 class="page-title">Dashboard</h1>
+      <span class="topbar-date" id="today-date"></span>
+    </header>
+
+    <main class="content">
+      <!-- Placeholder: replaced with real dashboard cards in Step 8 -->
+      <div class="card">
+        <h2>Dashboard</h2>
+        <p class="text-muted">Summary cards will appear here in Step 8.</p>
+      </div>
+    </main>
+
+  </div>
+
+    <script src="js/storage.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/common.js"></script>
+</body>
+</html>

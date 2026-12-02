@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance - Smart Student Life Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/attendance.css">
+</head>
+<body>
+
+  <!-- ===== SIDEBAR: same on every page ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon" aria-hidden="true">🎓</span>
+      <span>Student Life Manager</span>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <!-- The current page's link gets class "active" and aria-current="page" -->
+      <a href="index.html" class="nav-link">
+        <span class="nav-icon" aria-hidden="true">📊</span> Dashboard
+      </a>
+      <a href="attendance.html" class="nav-link active" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">📅</span> Attendance
+      </a>
+      <a href="expenses.html" class="nav-link">
+        <span class="nav-icon" aria-hidden="true">💰</span> Expenses
+      </a>
+      <a href="tasks.html" class="nav-link">
+        <span class="nav-icon" aria-hidden="true">📝</span> Assignments &amp; Tasks
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">Your data is saved in this browser.</div>
+  </aside>
+
+  <!-- Dark layer behind the sidebar on phones -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- ===== MAIN AREA: top bar + page content ===== -->
+  <div class="main-area">
+
+    <header class="topbar">
+      <button type="button" class="menu-toggle" id="menu-toggle"
+              aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <h1 class="page-title">Attendance Manager</h1>
+      <span class="topbar-date" id="today-date"></span>
+    </header>
+
+        <main class="content">
+
+      <!-- Message area for errors (e.g. "could not save").
+           Keep this div completely EMPTY, with no spaces or line breaks
+           between the tags. CSS hides an empty alert, the same trick as
+           .form-error. JavaScript will write the message into it. -->
+      <div class="alert alert-danger" id="page-alert" role="alert"></div>
+
+      <!-- ===== 1. SUMMARY STRIP =====
+           JavaScript fills in the numbers (the ids are its "handles"). -->
+      <section class="stats-grid" aria-label="Attendance summary">
+        <div class="card">
+          <p class="stat-label">Total Subjects</p>
+          <p class="stat-value" id="stat-total-subjects">0</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Overall Attendance</p>
+          <p class="stat-value" id="stat-overall">0%</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Subjects Below Target</p>
+          <p class="stat-value" id="stat-below-target">0</p>
+        </div>
+      </section>
+
+      <!-- ===== 2. ADD-SUBJECT FORM ===== -->
+      <section class="page-section">
+        <div class="card">
+          <h2>Add a Subject</h2>
+          <p class="text-muted">
+            Already have some lectures behind you? Enter your current counts,
+            or leave them at 0 if you are starting fresh.
+          </p>
+
+          <!-- novalidate turns off the browser's own pop-up messages,
+               so our custom red messages (Step 4) are used instead. -->
+          <form id="subject-form" novalidate>
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label class="form-label" for="subject-name">Subject name</label>
+                <input class="form-control" type="text" id="subject-name"
+                       maxlength="50" placeholder="e.g. Mathematics" autocomplete="off">
+                <small class="form-error"></small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="subject-target">Minimum attendance target (%)</label>
+                <input class="form-control" type="number" id="subject-target"
+                       value="75" min="1" max="100" step="1">
+                <small class="form-error"></small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="subject-attended">Lectures attended so far</label>
+                <input class="form-control" type="number" id="subject-attended"
+                       value="0" min="0" step="1">
+                <small class="form-error"></small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="subject-missed">Lectures missed so far</label>
+                <input class="form-control" type="number" id="subject-missed"
+                       value="0" min="0" step="1">
+                <small class="form-error"></small>
+              </div>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">+ Add Subject</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== 3. SUBJECT LIST ===== -->
+      <section class="page-section">
+        <h2>Your Subjects</h2>
+
+        <!-- Shown by JavaScript (in 5.4) when there are no subjects.
+             The "hidden" attribute keeps it invisible for now. -->
+        <div class="empty-state card" id="empty-state" hidden>
+          <p class="empty-icon" aria-hidden="true">📚</p>
+          <h3>No subjects yet</h3>
+          <p class="text-muted">Add your first subject using the form above to start tracking attendance.</p>
+        </div>
+
+        <!-- JavaScript will build one card per subject inside this div. -->
+        <div class="subject-grid" id="subject-list"></div>
+      </section>
+
+    </main>
+
+  </div>
+
+    <!-- ===== EDIT POP-UP =====
+       Hidden until JavaScript calls showModal().
+       It sits outside .main-area on purpose: the browser draws it on top
+       of everything, wherever it is in the file. -->
+  <dialog class="modal" id="edit-dialog" aria-labelledby="edit-dialog-title">
+    <form id="edit-form" novalidate>
+      <h2 id="edit-dialog-title">Edit Subject</h2>
+
+      <!-- Save errors appear HERE, because the normal page alert would be
+           hidden behind the pop-up. Keep this div completely empty. -->
+      <div class="alert alert-danger" id="edit-alert" role="alert"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-name">Subject name</label>
+        <input class="form-control" type="text" id="edit-name"
+               maxlength="50" autocomplete="off">
+        <small class="form-error"></small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-target">Minimum attendance target (%)</label>
+        <input class="form-control" type="number" id="edit-target"
+               min="1" max="100" step="1">
+        <small class="form-error"></small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="edit-attended">Attended</label>
+          <input class="form-control" type="number" id="edit-attended"
+                 min="0" step="1">
+          <small class="form-error"></small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-missed">Missed</label>
+          <input class="form-control" type="number" id="edit-missed"
+                 min="0" step="1">
+          <small class="form-error"></small>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="edit-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+    <!-- ===== DELETE CONFIRMATION POP-UP =====
+       The text under the heading is written by JavaScript, because it
+       includes the subject's name. Keep the alert div completely empty. -->
+  <dialog class="modal" id="delete-dialog"
+          aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-text">
+    <h2 id="delete-dialog-title">Delete Subject?</h2>
+
+    <p id="delete-dialog-text"></p>
+
+    <div class="alert alert-danger" id="delete-alert" role="alert"></div>
+
+    <div class="modal-actions">
+      <!-- Cancel comes FIRST and has "autofocus", so the cursor starts on
+           the safe choice. Pressing Enter by accident cancels instead of
+           deleting. -->
+      <button type="button" class="btn btn-secondary" id="delete-cancel" autofocus>Cancel</button>
+      <button type="button" class="btn btn-danger" id="delete-confirm">Yes, Delete</button>
+    </div>
+  </dialog>
+
+    <script src="js/storage.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/attendance.js"></script>
+</body>
+</html>
