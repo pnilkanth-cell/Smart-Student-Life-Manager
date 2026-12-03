@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Expenses - Smart Student Life Manager</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/expenses.css">
 </head>
 <body>
 
@@ -47,11 +48,215 @@
       <span class="topbar-date" id="today-date"></span>
     </header>
 
-    <main class="content">
-      <div class="card">
-        <h2>Expense Tracker</h2>
-        <p class="text-muted">This module will be built in Step 6.</p>
+        <main class="content">
+
+      <!-- Message area for errors (e.g. "could not save").
+           Keep this div completely EMPTY, with no spaces or line breaks
+           between the tags. CSS hides an empty alert. -->
+      <div class="alert alert-danger" id="page-alert" role="alert"></div>
+
+      <!-- ===== 1. MONTH PICKER =====
+           Controls the summary cards, the chart and the history list.
+           The input and its error message must stay inside the same
+           .form-group (that is where showFieldError() looks). -->
+      <div class="page-toolbar">
+        <div class="form-group toolbar-field">
+          <label class="form-label" for="month-filter">Month</label>
+          <input class="form-control" type="month" id="month-filter" placeholder="YYYY-MM">
+          <small class="form-error"></small>
+        </div>
+        <button type="button" class="btn btn-secondary" id="this-month-button">This month</button>
       </div>
+
+      <!-- ===== 2. SUMMARY STRIP =====
+           JavaScript fills in the numbers (the ids are its "handles"). -->
+      <section class="stats-grid" aria-label="Expense summary">
+        <div class="card">
+          <p class="stat-label">Spent Today</p>
+          <p class="stat-value" id="stat-today">₹0</p>
+        </div>
+        <div class="card">
+          <!-- This label will change to the chosen month's name -->
+          <p class="stat-label" id="stat-month-label">Spent This Month</p>
+          <p class="stat-value" id="stat-month">₹0</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Transactions</p>
+          <p class="stat-value" id="stat-count">0</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Top Category</p>
+          <!-- "stat-value-text" lets us make long names like
+               "Books & Stationery" smaller in 6.3 -->
+          <p class="stat-value stat-value-text" id="stat-top-category">–</p>
+        </div>
+      </section>
+
+      <!-- ===== 3. ADD-EXPENSE FORM ===== -->
+      <section class="page-section">
+        <div class="card">
+          <h2>Add an Expense</h2>
+
+          <!-- novalidate turns off the browser's own pop-up messages,
+               so our red messages (Step 4) are used instead. -->
+          <form id="expense-form" novalidate>
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label class="form-label" for="expense-title">What was it for?</label>
+                <input class="form-control" type="text" id="expense-title"
+                       maxlength="60" placeholder="e.g. Lunch at canteen" autocomplete="off">
+                <small class="form-error"></small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="expense-amount">Amount (₹)</label>
+                <input class="form-control" type="number" id="expense-amount"
+                       min="0.01" max="1000000" step="0.01" inputmode="decimal"
+                       placeholder="e.g. 120.50">
+                <small class="form-error"></small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="expense-category">Category</label>
+                <!-- Only the placeholder is written here. JavaScript adds the
+                     8 real categories from EXPENSE_CATEGORIES (expense-logic.js),
+                     so the list lives in ONE place. -->
+                <select class="form-control" id="expense-category">
+                  <option value="">Choose a category</option>
+                </select>
+                <small class="form-error"></small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="expense-date">Date</label>
+                <!-- JavaScript sets today's date and the "no future dates" limit -->
+                <input class="form-control" type="date" id="expense-date">
+                <small class="form-error"></small>
+              </div>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">+ Add Expense</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== 4. CATEGORY CHART ===== -->
+      <section class="page-section">
+        <div class="card">
+          <h2>Spending by Category</h2>
+
+          <!-- Shown by JavaScript (6.6) when the month has no expenses -->
+          <p class="text-muted" id="chart-empty" hidden>No spending recorded for this month yet.</p>
+
+          <div class="category-chart" id="category-chart">
+
+            <!-- TEMPORARY SAMPLE ROWS: they let us style the chart in 6.3.
+                 We delete them in 6.4. Numbers match our 6.1 tests
+                 (December 2026). The bar's width is relative to the
+                 biggest category, so the biggest bar is always full. -->
+            <div class="chart-row">
+              <div class="chart-label"><span aria-hidden="true">🚌</span> Transport</div>
+              <div class="chart-track"><div class="chart-bar" style="width: 100%;"></div></div>
+              <div class="chart-value">₹450 · 40.5%</div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-label"><span aria-hidden="true">🍔</span> Food</div>
+              <div class="chart-track"><div class="chart-bar" style="width: 66.7%;"></div></div>
+              <div class="chart-value">₹300 · 27%</div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-label"><span aria-hidden="true">🎬</span> Entertainment</div>
+              <div class="chart-track"><div class="chart-bar" style="width: 66.7%;"></div></div>
+              <div class="chart-value">₹300 · 27%</div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 5. TRANSACTION HISTORY ===== -->
+      <section class="page-section">
+        <h2>Transaction History</h2>
+
+        <div class="history-toolbar">
+          <div class="form-group toolbar-field">
+            <label class="form-label" for="category-filter">Filter by category</label>
+            <select class="form-control" id="category-filter">
+              <option value="all">All categories</option>
+            </select>
+          </div>
+          <!-- JavaScript writes text like "Showing 3 expenses · ₹540.50" here.
+               aria-live makes screen readers announce it when it changes. -->
+          <p class="results-summary text-muted text-sm" id="results-summary" aria-live="polite">Showing 3 expenses · ₹540.50</p>
+        </div>
+
+        <!-- Shown by JavaScript (6.4) when there is nothing to list.
+             The "hidden" attribute keeps it invisible for now. -->
+        <div class="empty-state card" id="empty-state" hidden>
+          <p class="empty-icon" aria-hidden="true">💸</p>
+          <h3>No expenses found</h3>
+          <p class="text-muted" id="empty-state-text">Add your first expense using the form above.</p>
+        </div>
+
+        <!-- JavaScript will build one "day group" per date in this div. -->
+        <div class="expense-list" id="expense-list">
+
+          <!-- TEMPORARY SAMPLE: one day group, so we can style the list
+               in 6.3. We delete it in 6.4. The three amounts add up to
+               the 2 Dec total from our 6.1 tests: 180 + 300 + 60.50 = 540.50 -->
+          <section class="card day-group">
+            <div class="day-header">
+              <h3 class="day-title">2 Dec 2026</h3>
+              <span class="day-total">₹540.50</span>
+            </div>
+
+            <ul class="expense-items">
+              <li class="expense-item">
+                <span class="expense-icon" aria-hidden="true">🍔</span>
+                <div class="expense-info">
+                  <p class="expense-title">Dinner</p>
+                  <p class="expense-meta">Food</p>
+                </div>
+                <p class="expense-amount">₹180</p>
+                <div class="expense-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
+                </div>
+              </li>
+
+              <li class="expense-item">
+                <span class="expense-icon" aria-hidden="true">🎬</span>
+                <div class="expense-info">
+                  <p class="expense-title">Movie</p>
+                  <p class="expense-meta">Entertainment</p>
+                </div>
+                <p class="expense-amount">₹300</p>
+                <div class="expense-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
+                </div>
+              </li>
+
+              <li class="expense-item">
+                <span class="expense-icon" aria-hidden="true">📚</span>
+                <div class="expense-info">
+                  <p class="expense-title">Notebook</p>
+                  <p class="expense-meta">Books &amp; Stationery</p>
+                </div>
+                <p class="expense-amount">₹60.50</p>
+                <div class="expense-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+        </div>
+      </section>
+
     </main>
 
   </div>
