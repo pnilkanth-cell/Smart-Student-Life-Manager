@@ -142,37 +142,16 @@
         </div>
       </section>
 
-      <!-- ===== 4. CATEGORY CHART ===== -->
+            <!-- ===== 4. CATEGORY CHART ===== -->
       <section class="page-section">
         <div class="card">
           <h2>Spending by Category</h2>
 
-          <!-- Shown by JavaScript (6.6) when the month has no expenses -->
+          <!-- Shown by JavaScript when the month has no expenses -->
           <p class="text-muted" id="chart-empty" hidden>No spending recorded for this month yet.</p>
 
-          <div class="category-chart" id="category-chart">
-
-            <!-- TEMPORARY SAMPLE ROWS: they let us style the chart in 6.3.
-                 We delete them in 6.4. Numbers match our 6.1 tests
-                 (December 2026). The bar's width is relative to the
-                 biggest category, so the biggest bar is always full. -->
-            <div class="chart-row">
-              <div class="chart-label"><span aria-hidden="true">🚌</span> Transport</div>
-              <div class="chart-track"><div class="chart-bar" style="width: 100%;"></div></div>
-              <div class="chart-value">₹450 · 40.5%</div>
-            </div>
-            <div class="chart-row">
-              <div class="chart-label"><span aria-hidden="true">🍔</span> Food</div>
-              <div class="chart-track"><div class="chart-bar" style="width: 66.7%;"></div></div>
-              <div class="chart-value">₹300 · 27%</div>
-            </div>
-            <div class="chart-row">
-              <div class="chart-label"><span aria-hidden="true">🎬</span> Entertainment</div>
-              <div class="chart-track"><div class="chart-bar" style="width: 66.7%;"></div></div>
-              <div class="chart-value">₹300 · 27%</div>
-            </div>
-
-          </div>
+          <!-- JavaScript builds the bars inside this div -->
+          <div class="category-chart" id="category-chart"></div>
         </div>
       </section>
 
@@ -187,83 +166,29 @@
               <option value="all">All categories</option>
             </select>
           </div>
-          <!-- JavaScript writes text like "Showing 3 expenses · ₹540.50" here.
-               aria-live makes screen readers announce it when it changes. -->
-          <p class="results-summary text-muted text-sm" id="results-summary" aria-live="polite">Showing 3 expenses · ₹540.50</p>
+          <!-- JavaScript writes text like "Showing 3 expenses · ₹540.50" here -->
+          <p class="results-summary text-muted text-sm" id="results-summary" aria-live="polite"></p>
         </div>
 
-        <!-- Shown by JavaScript (6.4) when there is nothing to list.
-             The "hidden" attribute keeps it invisible for now. -->
+        <!-- Shown by JavaScript when there is nothing to list -->
         <div class="empty-state card" id="empty-state" hidden>
           <p class="empty-icon" aria-hidden="true">💸</p>
           <h3>No expenses found</h3>
           <p class="text-muted" id="empty-state-text">Add your first expense using the form above.</p>
         </div>
 
-        <!-- JavaScript will build one "day group" per date in this div. -->
-        <div class="expense-list" id="expense-list">
-
-          <!-- TEMPORARY SAMPLE: one day group, so we can style the list
-               in 6.3. We delete it in 6.4. The three amounts add up to
-               the 2 Dec total from our 6.1 tests: 180 + 300 + 60.50 = 540.50 -->
-          <section class="card day-group">
-            <div class="day-header">
-              <h3 class="day-title">2 Dec 2026</h3>
-              <span class="day-total">₹540.50</span>
-            </div>
-
-            <ul class="expense-items">
-              <li class="expense-item">
-                <span class="expense-icon" aria-hidden="true">🍔</span>
-                <div class="expense-info">
-                  <p class="expense-title">Dinner</p>
-                  <p class="expense-meta">Food</p>
-                </div>
-                <p class="expense-amount">₹180</p>
-                <div class="expense-actions">
-                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
-                </div>
-              </li>
-
-              <li class="expense-item">
-                <span class="expense-icon" aria-hidden="true">🎬</span>
-                <div class="expense-info">
-                  <p class="expense-title">Movie</p>
-                  <p class="expense-meta">Entertainment</p>
-                </div>
-                <p class="expense-amount">₹300</p>
-                <div class="expense-actions">
-                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
-                </div>
-              </li>
-
-              <li class="expense-item">
-                <span class="expense-icon" aria-hidden="true">📚</span>
-                <div class="expense-info">
-                  <p class="expense-title">Notebook</p>
-                  <p class="expense-meta">Books &amp; Stationery</p>
-                </div>
-                <p class="expense-amount">₹60.50</p>
-                <div class="expense-actions">
-                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
-                </div>
-              </li>
-            </ul>
-          </section>
-
-        </div>
+        <!-- JavaScript builds one card per date inside this div -->
+        <div class="expense-list" id="expense-list"></div>
       </section>
 
     </main>
 
   </div>
 
-    <script src="js/storage.js"></script>
+  <script src="js/storage.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/common.js"></script>
   <script src="js/expense-logic.js"></script>
+  <script src="js/expenses.js"></script>
 </body>
 </html>
