@@ -633,3 +633,45 @@ body:has(dialog[open]) {
 .alert {
   overflow-wrap: anywhere;
 }
+
+/* ==========================================================
+   11. TOOLBARS
+   A row of filter controls above a list. Used on the Expense
+   page now, and probably on the Tasks page later.
+   ========================================================== */
+
+/* flex-wrap lets the controls drop onto a second line on narrow screens */
+.page-toolbar,
+.history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* The month field can show an error message UNDER its input. Aligning
+   to the top keeps the button level with the input when that happens. */
+.page-toolbar {
+  align-items: flex-start;
+}
+
+/* The category filter never shows an error, so aligning to the bottom
+   is safe: the filter and the "Showing 3 expenses" text line up. */
+.history-toolbar {
+  align-items: flex-end;
+}
+
+/* A .form-group normally has a bottom margin, which would push it
+   off-line with the button beside it. */
+.toolbar-field {
+  flex: 1 1 200px;               /* at least 200px wide, may grow */
+  max-width: 280px;              /* but never absurdly wide */
+  margin-bottom: 0;
+}
+
+/* The button sits beside the field's input, not beside its label.
+   Pushing it down by the label's height makes them line up:
+   label height = font size × line height, plus the label's margin. */
+.page-toolbar .btn {
+  margin-top: calc(var(--text-sm) * 1.5 + var(--space-1));
+}

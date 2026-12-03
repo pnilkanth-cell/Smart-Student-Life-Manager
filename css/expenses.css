@@ -1,0 +1,251 @@
+/* ==========================================================
+   expenses.css — styles used ONLY by expenses.html
+   (The toolbar rows are in style.css, because the Tasks page
+    will probably use them too.)
+
+   Sections:
+   1. Summary cards
+   2. Category chart
+   3. History list
+   4. Wider screens (tablet and desktop)
+
+   Mobile-first: the rules in sections 1 to 3 are for phones.
+   Section 4 changes the layout from 600px wide upwards.
+   ========================================================== */
+
+
+/* ---------- 1. SUMMARY CARDS ---------- */
+
+/* A huge total like ₹12,34,56,789.50 wraps instead of poking out of its card */
+.stats-grid .stat-value {
+  overflow-wrap: anywhere;
+}
+
+/* "Books & Stationery" is long, so the Top Category card gets smaller text.
+   It comes AFTER .stat-value (style.css) and has the same specificity,
+   so it wins. */
+.stat-value-text {
+  font-size: var(--text-xl);
+}
+
+
+/* ---------- 2. CATEGORY CHART ----------
+   Each row is a small grid. On phones it looks like this:
+       Label ................ Value
+       [=========== bar ==========]
+   The wider layout in section 4 puts all three on one line.
+   "grid-template-areas" names the cells, and each part below
+   claims its cell with "grid-area".                           */
+.category-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label value"
+    "track track";
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.chart-label {
+  grid-area: label;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chart-value {
+  grid-area: value;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* The grey track. The coloured bar inside it has its width set by
+   JavaScript, e.g. style="width: 66.7%". */
+.chart-track {
+  grid-area: track;
+  height: 12px;
+  overflow: hidden;               /* clips the bar to the rounded track */
+  background-color: var(--border);
+  border-radius: 999px;
+}
+
+.chart-bar {
+  height: 100%;
+  min-width: 4px;                 /* a tiny amount still shows as a small sliver */
+  background-color: var(--primary);
+  border-radius: 999px;
+}
+
+
+/* ---------- 3. HISTORY LIST ---------- */
+
+/* The "Showing 3 expenses · ₹540.50" text beside the filter.
+   padding-bottom centres it against the filter's input. */
+.results-summary {
+  margin: 0;
+  padding-bottom: 0.65rem;
+}
+
+.expense-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* One card per date. The card normally has padding all round; here we
+   remove it, so the grey header band can reach the card's edges. */
+.day-group {
+  padding: 0;
+}
+
+.day-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg);
+  border-bottom: 1px solid var(--border);
+  /* Rounded top corners only, to match the card (minus its 1px border) */
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+
+.day-title {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.day-total {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The <ul> normally has bullets and an indent. We remove both. */
+.expense-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One expense. On phones it has two lines:
+       [icon]  Title ................ ₹Amount
+       [      Edit      ][     Delete      ]                 */
+.expense-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon info amount"
+    "actions actions actions";
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  transition: background-color var(--transition);
+}
+
+.expense-item:hover {
+  background-color: var(--bg);
+}
+
+/* No line under the last row. Its bottom corners are rounded to match the
+   card, so the hover colour doesn't poke out. */
+.expense-item:last-child {
+  border-bottom: none;
+  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+}
+
+/* Inside a row, spacing comes from "gap", so remove default paragraph margins */
+.expense-item p {
+  margin: 0;
+}
+
+.expense-icon {
+  grid-area: icon;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.3rem;
+  background-color: var(--primary-light);
+  border-radius: 10px;
+}
+
+.expense-info {
+  grid-area: info;
+  min-width: 0;                    /* lets a long title wrap instead of stretching the row */
+}
+
+.expense-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.expense-meta {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.expense-amount {
+  grid-area: amount;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* On phones the two buttons share the second line equally (easy to tap) */
+.expense-actions {
+  grid-area: actions;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.expense-actions .btn {
+  flex: 1;
+}
+
+
+/* ---------- 4. WIDER SCREENS: 600px and up ---------- */
+@media (min-width: 600px) {
+
+  /* Chart: label, bar and value all on ONE line.
+     Fixed side columns make the bars line up across rows. */
+  .chart-row {
+    grid-template-columns: 180px minmax(0, 1fr) 160px;
+    grid-template-areas: "label track value";
+    gap: var(--space-4);
+  }
+
+  .chart-value {
+    white-space: normal;          /* a very long value may wrap inside its column */
+  }
+
+  /* History row: icon, title, amount and buttons on ONE line */
+  .expense-item {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "icon info amount actions";
+    gap: var(--space-4);
+  }
+
+  .expense-actions {
+    justify-content: flex-end;
+  }
+
+  .expense-actions .btn {
+    flex: 0 0 auto;               /* buttons go back to their natural width */
+  }
+
+  /* Put the "Showing…" text at the right end of the filter row */
+  .results-summary {
+    margin-left: auto;
+    text-align: right;
+  }
+}
