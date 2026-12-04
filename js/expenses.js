@@ -9,13 +9,16 @@
 // and the lists.
 //
 // Sections:
-//   1. Page elements
-//   2. Current state
-//   3. Setting up the dropdowns and the date field
-//   4. Showing things on the page
-//   5. The add-expense form
-//   6. Month picker and category filter
-//   7. Start-up
+//    1. Page elements
+//    2. Current state
+//    3. Setting up the dropdowns and the date field
+//    4. Showing things on the page
+//    5. The add-expense form
+//    6. Month picker and category filter
+//    7. Row buttons: edit and delete
+//    8. Edit expense (pop-up window)
+//    9. Delete expense (confirmation pop-up)
+//   10. Start-up
 // ==========================================================
 
 
@@ -308,53 +311,56 @@ function readAmount(input) {
   return amount;
 }
 
-// Checks all four fields. Shows EVERY problem at once (not just the first).
+// Checks the four fields of ANY expense form: the add form or the edit
+// pop-up. Shows EVERY problem at once (not just the first).
+//   form   → the <form> (its old errors are cleared first)
+//   fields → the four input elements: { title, amount, category, date }
 // Returns the cleaned values, or null if anything is wrong.
-function validateExpenseForm() {
-  clearFormErrors(expenseForm);    // start with a clean slate
+function validateExpenseFields(form, fields) {
+  clearFormErrors(form);           // start with a clean slate
 
   // --- Title ---
   let titleIsValid = true;
-  const title = titleInput.value.trim();
+  const title = fields.title.value.trim();
 
   if (isEmpty(title)) {
-    showFieldError(titleInput, "Please enter what the expense was for.");
+    showFieldError(fields.title, "Please enter what the expense was for.");
     titleIsValid = false;
   } else if (title.length > MAX_TITLE_LENGTH) {
-    showFieldError(titleInput, "Description must be " + MAX_TITLE_LENGTH + " characters or fewer.");
+    showFieldError(fields.title, "Description must be " + MAX_TITLE_LENGTH + " characters or fewer.");
     titleIsValid = false;
   }
 
   // --- Amount ---
-  const amount = readAmount(amountInput);
+  const amount = readAmount(fields.amount);
 
   // --- Category ---
-  const category = categorySelect.value;
+  const category = fields.category.value;
   const categoryIsValid = isValidCategoryKey(category);
 
   if (!categoryIsValid) {
-    showFieldError(categorySelect, "Please choose a category.");
+    showFieldError(fields.category, "Please choose a category.");
   }
 
   // --- Date ---
   let dateIsValid = true;
-  const date = dateInput.value;
+  const date = fields.date.value;
 
   if (date === "") {
-    showFieldError(dateInput, "Please choose a date.");
+    showFieldError(fields.date, "Please choose a date.");
     dateIsValid = false;
   } else if (!isValidDateString(date)) {
-    showFieldError(dateInput, "Please enter a valid date (year " + EARLIEST_YEAR + " or later).");
+    showFieldError(fields.date, "Please enter a valid date (year " + EARLIEST_YEAR + " or later).");
     dateIsValid = false;
   } else if (isFutureDate(date)) {
-    showFieldError(dateInput, "The date can't be in the future.");
+    showFieldError(fields.date, "The date can't be in the future.");
     dateIsValid = false;
   }
 
-  // We compare with "=== null" (not "!amount") on purpose, as in Attendance.
+  // We compare with "=== null" (not "!amount") on purpose, as before.
   if (!titleIsValid || amount === null || !categoryIsValid || !dateIsValid) {
     // Move the cursor to the first field with a problem
-    const firstBadField = expenseForm.querySelector(".input-error");
+    const firstBadField = form.querySelector(".input-error");
     if (firstBadField) {
       firstBadField.focus();
     }
@@ -362,6 +368,17 @@ function validateExpenseForm() {
   }
 
   return { title: title, amount: amount, category: category, date: date };
+}
+
+// The add form's check: the same function, with the add form's four fields.
+// The submit listener below still calls validateExpenseForm(), unchanged.
+function validateExpenseForm() {
+  return validateExpenseFields(expenseForm, {
+    title: titleInput,
+    amount: amountInput,
+    category: categorySelect,
+    date: dateInput
+  });
 }
 
 // Runs when the form is submitted (clicking "+ Add Expense" OR pressing Enter)
@@ -467,8 +484,275 @@ categoryFilter.addEventListener("change", function () {
   renderPage();
 });
 
+// ---------- 7. ROW BUTTONS: EDIT AND DELETE ----------
 
-// ---------- 7. START-UP ----------
+// renderPage() rebuilds every row, so the button you just used is
+// replaced by a new identical one. A keyboard user would lose their
+// place. This puts the cursor back on the new button.
+function focusRowButton(expenseId, action) {
+  const row = expenseList.querySelector('[data-id="' + expenseId + '"]');
+
+  if (row) {
+    const button = row.querySelector('[data-action="' + action + '"]');
+    if (button) {
+      button.focus();
+    }
+  }
+}
+
+// ONE listener for every button on every row (event delegation, as in
+// Attendance 5.5). Rows are destroyed and rebuilt on every redraw, so the
+// listener lives on the permanent parent, expenseList.
+expenseList.addEventListener("click", function (event) {
+  const button = event.target.closest("button[data-action]");
+  if (!button) {
+    return;
+  }
+
+  const row = button.closest(".expense-item");
+  if (!row) {
+    return;
+  }
+
+  const expenseId = row.dataset.id;      // from data-id="..." on the row
+  const action = button.dataset.action;  // from data-action="..." on the button
+
+  hidePageAlert();
+
+  if (action === "edit") {
+    openEditDialog(expenseId);
+  }
+
+  if (action === "delete") {
+    openDeleteDialog(expenseId);
+  }
+});
+
+
+// ---------- 8. EDIT EXPENSE (POP-UP WINDOW) ----------
+
+// Find the pop-up and its parts ONCE (ids from expenses.html)
+const editDialog = document.getElementById("edit-dialog");
+const editForm = document.getElementById("edit-form");
+const editAlert = document.getElementById("edit-alert");
+const editTitleInput = document.getElementById("edit-title");
+const editAmountInput = document.getElementById("edit-amount");
+const editCategorySelect = document.getElementById("edit-category");
+const editDateInput = document.getElementById("edit-date");
+const editCancelButton = document.getElementById("edit-cancel");
+
+// Which expense is open in the pop-up? null means none.
+let editingId = null;
+
+// Fill the pop-up's category dropdown from the same list as the others
+EXPENSE_CATEGORIES.forEach(function (category) {
+  editCategorySelect.add(new Option(category.icon + " " + category.label, category.key));
+});
+
+// Opens the pop-up filled with one expense's current values
+function openEditDialog(expenseId) {
+  const expense = expenses.find(function (item) {
+    return item.id === expenseId;
+  });
+
+  if (!expense) {
+    return;
+  }
+
+  // Start clean: no old errors from a previous time the pop-up was open
+  clearFormErrors(editForm);
+  editAlert.textContent = "";
+
+  editingId = expense.id;
+
+  // Setting .value is always safe, even if the title contains quotes or
+  // < > symbols, because the text is NOT treated as HTML here.
+  editTitleInput.value = expense.title;
+  editAmountInput.value = expense.amount;
+  editCategorySelect.value = expense.category;
+  editDateInput.max = getTodayString();      // no future dates (same as the add form)
+  editDateInput.value = expense.date;
+
+  editDialog.showModal();
+}
+
+// Runs when "Save Changes" is clicked (or Enter is pressed in a field)
+editForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  editAlert.textContent = "";
+
+  if (editingId === null) {
+    return;
+  }
+
+  // The SAME checking function as the add form, with the pop-up's fields
+  const data = validateExpenseFields(editForm, {
+    title: editTitleInput,
+    amount: editAmountInput,
+    category: editCategorySelect,
+    date: editDateInput
+  });
+
+  if (data === null) {
+    return;                    // errors are already showing
+  }
+
+  // Remember the id now: editingId is reset when the pop-up closes
+  const savedId = editingId;
+
+  // A NEW list: every expense copied unchanged, except the edited one.
+  // { ...item, title: ... } means "a copy of item with these fields
+  // replaced". id and createdAt are NOT replaced, so they stay the same.
+  const updatedExpenses = expenses.map(function (item) {
+    if (item.id !== savedId) {
+      return item;
+    }
+
+    return {
+      ...item,
+      title: data.title,
+      amount: data.amount,
+      category: data.category,
+      date: data.date
+    };
+  });
+
+  // Save FIRST. On failure, show the error INSIDE the pop-up and leave
+  // everything as it was.
+  if (!saveData(STORAGE_KEYS.expenses, updatedExpenses)) {
+    editAlert.textContent = "Could not save your changes. Your browser may be blocking storage, or it may be full.";
+    return;
+  }
+
+  expenses = updatedExpenses;
+
+  // FOLLOW THE EXPENSE so it never vanishes from view:
+  // 1. If a category filter is on and the new category doesn't match it,
+  //    switch the filter back to "All categories".
+  // 2. Show the month of the (possibly new) date. If the date did not
+  //    change month, this changes nothing you can see.
+  if (selectedCategory !== "all" && selectedCategory !== data.category) {
+    selectedCategory = "all";
+    categoryFilter.value = "all";
+  }
+
+  showMonth(getMonthKey(data.date));    // also redraws the page
+
+  editDialog.close();
+
+  // The row was rebuilt, so put the keyboard cursor back on its Edit button
+  focusRowButton(savedId, "edit");
+});
+
+// "Cancel" closes the pop-up and discards what was typed
+editCancelButton.addEventListener("click", function () {
+  editDialog.close();
+});
+
+// Runs on EVERY way of closing: Save, Cancel or the Esc key
+editDialog.addEventListener("close", function () {
+  editingId = null;
+});
+
+// Typing in (or changing) a field removes its red error straight away
+editForm.querySelectorAll(".form-control").forEach(function (input) {
+  input.addEventListener("input", function () {
+    clearFieldError(input);
+  });
+});
+
+
+// ---------- 9. DELETE EXPENSE (CONFIRMATION POP-UP) ----------
+
+// Find the pop-up and its parts ONCE (ids from expenses.html)
+const deleteDialog = document.getElementById("delete-dialog");
+const deleteText = document.getElementById("delete-dialog-text");
+const deleteAlert = document.getElementById("delete-alert");
+const deleteCancelButton = document.getElementById("delete-cancel");
+const deleteConfirmButton = document.getElementById("delete-confirm");
+
+// Which expense is waiting to be deleted? null means none.
+let deletingId = null;
+
+// Opens the pop-up and asks "are you sure?"
+function openDeleteDialog(expenseId) {
+  const expense = expenses.find(function (item) {
+    return item.id === expenseId;
+  });
+
+  if (!expense) {
+    return;
+  }
+
+  deleteAlert.textContent = "";
+  deletingId = expense.id;
+
+  // textContent never treats text as HTML, so a title like <b>x</b> is
+  // shown literally and escapeHTML() isn't needed here.
+  deleteText.textContent = "Delete \"" + expense.title + "\" (" +
+    formatCurrency(expense.amount) + " on " + formatDate(expense.date) +
+    ")? This can't be undone.";
+
+  deleteDialog.showModal();
+}
+
+// Runs when "Yes, Delete" is clicked
+deleteConfirmButton.addEventListener("click", function () {
+  if (deletingId === null) {
+    return;
+  }
+
+  const removedId = deletingId;
+
+  // Where is this row on screen? We need this to decide where the
+  // keyboard cursor goes afterwards.
+  const rowsBefore = Array.from(expenseList.querySelectorAll(".expense-item"));
+  const removedIndex = rowsBefore.findIndex(function (row) {
+    return row.dataset.id === removedId;
+  });
+
+  // .filter() keeps every expense for which the function returns true.
+  // So this is "everything EXCEPT the deleted one", as a NEW list.
+  const updatedExpenses = expenses.filter(function (item) {
+    return item.id !== removedId;
+  });
+
+  // Save FIRST. On failure, show the error INSIDE the pop-up and leave
+  // the expense in place.
+  if (!saveData(STORAGE_KEYS.expenses, updatedExpenses)) {
+    deleteAlert.textContent = "Could not delete this expense. Your browser may be blocking storage, or it may be full.";
+    return;
+  }
+
+  expenses = updatedExpenses;
+  renderPage();              // the month and filter stay exactly as they were
+  deleteDialog.close();
+
+  // The row we clicked no longer exists, so the keyboard cursor would be
+  // lost. Move it to the Delete button of the row that took its place (or
+  // the last row if we deleted the last one). If no rows are left, move
+  // it to the "What was it for?" field of the add form.
+  const rowsAfter = expenseList.querySelectorAll(".expense-item");
+
+  if (rowsAfter.length > 0) {
+    const nextRow = rowsAfter[Math.min(Math.max(removedIndex, 0), rowsAfter.length - 1)];
+    nextRow.querySelector('[data-action="delete"]').focus();
+  } else {
+    titleInput.focus();
+  }
+});
+
+// "Cancel" closes the pop-up and deletes nothing
+deleteCancelButton.addEventListener("click", function () {
+  deleteDialog.close();
+});
+
+// Runs on EVERY way of closing: Yes, Cancel or the Esc key
+deleteDialog.addEventListener("close", function () {
+  deletingId = null;
+});
+
+// ---------- 10. START-UP ----------
 // Runs once when the page opens.
 fillCategoryDropdowns();
 setupDateInput();
