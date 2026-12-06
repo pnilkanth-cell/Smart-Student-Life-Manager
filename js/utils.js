@@ -126,3 +126,30 @@ function clearFormErrors(form) {
     clearFieldError(input);
   });
 }
+
+
+
+// ---------- 6. DATE CHECKING ----------
+// True only for a REAL date written as "YYYY-MM-DD".
+// The regular expression checks the shape. Then we build the date and
+// confirm it did not "roll over": new Date(2026, 1, 30) silently becomes
+// 2 March, so "2026-02-30" would pass the shape check but fail this one.
+// Used by the Expense Tracker and the Task Manager.
+function isValidDateString(text) {
+  if (typeof text !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return false;
+  }
+
+  const year = Number(text.slice(0, 4));
+  const month = Number(text.slice(5, 7));
+  const day = Number(text.slice(8, 10));
+
+  if (year < 2000) {
+    return false;
+  }
+
+  const date = new Date(year, month - 1, day);   // months start at 0
+  return date.getFullYear() === year
+    && date.getMonth() === month - 1
+    && date.getDate() === day;
+}
