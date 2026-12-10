@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tasks - Smart Student Life Manager</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tasks.css">
 </head>
 <body>
 
@@ -48,10 +49,249 @@
     </header>
 
     <main class="content">
-      <div class="card">
-        <h2>Assignments &amp; Tasks</h2>
-        <p class="text-muted">This module will be built in Step 7.</p>
-      </div>
+
+      <!-- Message area for errors (e.g. "could not save").
+           Keep this div completely EMPTY, with no spaces or line breaks
+           between the tags. CSS hides an empty alert. -->
+      <div class="alert alert-danger" id="page-alert" role="alert"></div>
+
+      <!-- ===== 1. SUMMARY STRIP =====
+           JavaScript fills in the numbers (the ids are its "handles"). -->
+      <section class="stats-grid" aria-label="Task summary">
+        <div class="card">
+          <p class="stat-label">Pending</p>
+          <p class="stat-value" id="stat-pending">0</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Completed</p>
+          <p class="stat-value" id="stat-completed">0</p>
+          <p class="stat-note text-muted text-sm" id="stat-completion">0% of all tasks</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Overdue</p>
+          <p class="stat-value" id="stat-overdue">0</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Due Soon</p>
+          <p class="stat-value" id="stat-due-soon">0</p>
+          <!-- JavaScript rewrites this note from DUE_SOON_DAYS in task-logic.js,
+               so the number of days lives in ONE place. -->
+          <p class="stat-note text-muted text-sm" id="stat-due-soon-note">Today and the next 3 days</p>
+        </div>
+      </section>
+
+      <!-- ===== 2. ADD-TASK FORM ===== -->
+      <section class="page-section">
+        <div class="card">
+          <h2>Add a Task</h2>
+
+          <!-- novalidate turns off the browser's own pop-up messages,
+               so our red messages (Step 4) are used instead. -->
+          <form id="task-form" novalidate>
+            <div class="form-grid">
+
+              <!-- "form-group-wide" will make the title span the whole row (7.3) -->
+              <div class="form-group form-group-wide">
+                <label class="form-label" for="task-title">Task title</label>
+                <input class="form-control" type="text" id="task-title"
+                       maxlength="80" placeholder="e.g. Physics lab report" autocomplete="off">
+                <small class="form-error"></small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="task-type">Type</label>
+                <!-- JavaScript fills this from TASK_TYPES (task-logic.js),
+                     so the list lives in ONE place. -->
+                <select class="form-control" id="task-type"></select>
+                <small class="form-error"></small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="task-subject">Subject (optional)</label>
+                <!-- list="subject-suggestions" connects this box to the
+                     <datalist> below: you can type anything, or pick a
+                     suggestion. The text is saved as plain text. -->
+                <input class="form-control" type="text" id="task-subject"
+                       list="subject-suggestions" maxlength="50"
+                       placeholder="e.g. Physics" autocomplete="off">
+                <!-- JavaScript fills this with your Attendance subject names -->
+                <datalist id="subject-suggestions"></datalist>
+                <small class="form-error"></small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="task-deadline">Deadline</label>
+                <!-- min and max match isValidDeadline() in task-logic.js:
+                     the year 2000 up to 2100. Past dates ARE allowed. -->
+                <input class="form-control" type="date" id="task-deadline"
+                       min="2000-01-01" max="2100-12-31">
+                <small class="form-error"></small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="task-priority">Priority</label>
+                <!-- JavaScript fills this from TASK_PRIORITIES and selects Medium -->
+                <select class="form-control" id="task-priority"></select>
+                <small class="form-error"></small>
+              </div>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">+ Add Task</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== 3. UPCOMING DEADLINES ===== -->
+      <section class="page-section">
+        <div class="card">
+          <h2>Upcoming Deadlines</h2>
+          <p class="text-muted text-sm">Your next pending tasks, soonest first.</p>
+
+          <!-- Shown by JavaScript (7.4) when nothing is coming up -->
+          <p class="text-muted" id="upcoming-empty" hidden>No upcoming deadlines. Nothing is due soon!</p>
+
+          <ul class="upcoming-list" id="upcoming-list">
+
+            <!-- TEMPORARY SAMPLE ROWS: they let us style the panel in 7.3.
+                 We delete them in 7.4. They match our 7.1 tests,
+                 with "today" being 6 Dec 2026. -->
+            <li class="upcoming-item">
+              <div class="upcoming-info">
+                <p class="upcoming-title">Chemistry quiz prep</p>
+                <p class="upcoming-meta">Chemistry · 6 Dec 2026</p>
+              </div>
+              <span class="badge badge-warning">Due today</span>
+            </li>
+            <li class="upcoming-item">
+              <div class="upcoming-info">
+                <p class="upcoming-title">Buy lab coat</p>
+                <p class="upcoming-meta">7 Dec 2026</p>
+              </div>
+              <span class="badge badge-warning">Due tomorrow</span>
+            </li>
+            <li class="upcoming-item">
+              <div class="upcoming-info">
+                <p class="upcoming-title">History project</p>
+                <p class="upcoming-meta">History · 20 Dec 2026</p>
+              </div>
+              <span class="badge badge-info">Due in 14 days</span>
+            </li>
+
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===== 4. TASK LIST ===== -->
+      <section class="page-section">
+        <h2>Your Tasks</h2>
+
+        <!-- Reuses the .history-toolbar row from style.css (section 11) -->
+        <div class="history-toolbar">
+
+          <!-- The four "view" buttons. JavaScript (7.4) moves the
+               "active" class and aria-pressed="true" to the one you click. -->
+          <div class="filter-tabs" id="view-tabs" role="group" aria-label="Show tasks">
+            <button type="button" class="filter-tab active" data-view="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-tab" data-view="pending" aria-pressed="false">Pending</button>
+            <button type="button" class="filter-tab" data-view="completed" aria-pressed="false">Completed</button>
+            <button type="button" class="filter-tab" data-view="overdue" aria-pressed="false">Overdue</button>
+          </div>
+
+          <div class="form-group toolbar-field">
+            <label class="form-label" for="type-filter">Type</label>
+            <select class="form-control" id="type-filter">
+              <option value="all">All types</option>
+            </select>
+          </div>
+
+          <div class="form-group toolbar-field">
+            <label class="form-label" for="priority-filter">Priority</label>
+            <select class="form-control" id="priority-filter">
+              <option value="all">All priorities</option>
+            </select>
+          </div>
+
+          <!-- JavaScript writes text like "Showing 3 tasks" here.
+               aria-live makes screen readers announce it when it changes. -->
+          <p class="results-summary text-muted text-sm" id="results-summary" aria-live="polite">Showing 3 tasks</p>
+        </div>
+
+        <!-- Shown by JavaScript (7.4) when there is nothing to list.
+             The "hidden" attribute keeps it invisible for now. -->
+        <div class="empty-state card" id="empty-state" hidden>
+          <p class="empty-icon" aria-hidden="true">📝</p>
+          <h3>No tasks found</h3>
+          <p class="text-muted" id="empty-state-text">Add your first task using the form above.</p>
+        </div>
+
+        <!-- JavaScript will build the list (one card holding one row per
+             task) inside this div. -->
+        <div class="task-list" id="task-list">
+
+          <!-- TEMPORARY SAMPLE: three rows in three different states, so we
+               can style them in 7.3. We delete them in 7.4. -->
+          <ul class="card task-items">
+
+            <li class="task-item task-overdue">
+              <input type="checkbox" class="task-check" data-action="toggle"
+                     aria-label="Mark Physics lab report as completed">
+              <div class="task-info">
+                <p class="task-title">Physics lab report</p>
+                <p class="task-meta">📘 Assignment · Physics · Due 4 Dec 2026</p>
+                <p class="task-deadline deadline-danger">Overdue by 2 days</p>
+              </div>
+              <div class="task-badges">
+                <span class="badge badge-danger">High priority</span>
+                <span class="badge badge-danger">Overdue</span>
+              </div>
+              <div class="task-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
+              </div>
+            </li>
+
+            <li class="task-item task-today">
+              <input type="checkbox" class="task-check" data-action="toggle"
+                     aria-label="Mark Chemistry quiz prep as completed">
+              <div class="task-info">
+                <p class="task-title">Chemistry quiz prep</p>
+                <p class="task-meta">📘 Assignment · Chemistry · Due 6 Dec 2026</p>
+                <p class="task-deadline deadline-warning">Due today</p>
+              </div>
+              <div class="task-badges">
+                <span class="badge badge-danger">High priority</span>
+                <span class="badge badge-warning">Due today</span>
+              </div>
+              <div class="task-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
+              </div>
+            </li>
+
+            <li class="task-item task-completed">
+              <input type="checkbox" class="task-check" data-action="toggle" checked
+                     aria-label="Mark Read chapter 5 as not completed">
+              <div class="task-info">
+                <p class="task-title">Read chapter 5</p>
+                <p class="task-meta">📘 Assignment · Physics · Due 5 Dec 2026</p>
+                <p class="task-deadline deadline-success">Completed</p>
+              </div>
+              <div class="task-badges">
+                <span class="badge badge-info">Low priority</span>
+                <span class="badge badge-success">Completed</span>
+              </div>
+              <div class="task-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
+              </div>
+            </li>
+
+          </ul>
+
+        </div>
+      </section>
+
     </main>
 
   </div>
