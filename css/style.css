@@ -675,3 +675,23 @@ body:has(dialog[open]) {
 .page-toolbar .btn {
   margin-top: calc(var(--text-sm) * 1.5 + var(--space-1));
 }
+
+/* ==========================================================
+   12. RESULTS TEXT
+   The "Showing 5 expenses · ₹1,110" line beside the filters.
+   Used by the Expense page and the Task page.
+   ========================================================== */
+
+/* padding-bottom lines it up with the middle of the dropdowns beside it */
+.results-summary {
+  margin: 0;
+  padding-bottom: 0.65rem;
+}
+
+/* On wider screens it moves to the right end of the filter row */
+@media (min-width: 600px) {
+  .results-summary {
+    margin-left: auto;
+    text-align: right;
+  }
+}

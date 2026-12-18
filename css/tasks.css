@@ -1,0 +1,314 @@
+/* ==========================================================
+   tasks.css — styles used ONLY by tasks.html
+   (The toolbar row, the "Showing…" text, cards, buttons, badges,
+    alert and empty state are in style.css.)
+
+   Sections:
+   1. Summary cards
+   2. Add-task form
+   3. Upcoming deadlines
+   4. View tabs
+   5. Task list
+   6. Wider screens (600px and up)
+
+   Mobile-first: sections 1 to 5 are for phones.
+   Section 6 changes the layout from 600px wide upwards.
+   ========================================================== */
+
+
+/* ---------- 1. SUMMARY CARDS ---------- */
+
+/* The small grey line under a number ("0% of all tasks") */
+.stat-note {
+  margin: var(--space-1) 0 0;
+}
+
+/* JavaScript (7.4) adds this class to the Overdue number when it is
+   above 0. It has no rule of its own for colour in style.css, so there
+   is nothing to override. */
+.stat-value-danger {
+  color: var(--danger);
+}
+
+
+/* ---------- 2. ADD-TASK FORM ---------- */
+
+/* Makes the title field span the whole row of the form grid.
+   "1 / -1" means "from the first column line to the last", so it works
+   with 1, 2 or 4 columns. */
+.form-group-wide {
+  grid-column: 1 / -1;
+}
+
+
+/* ---------- 3. UPCOMING DEADLINES ---------- */
+
+/* The <ul> normally has bullets and an indent. We remove both. */
+.upcoming-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upcoming-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* No line under the last row, and no wasted space at the bottom of the card */
+.upcoming-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.upcoming-item p {
+  margin: 0;
+}
+
+/* min-width: 0 lets a long title wrap instead of pushing the badge away */
+.upcoming-info {
+  min-width: 0;
+}
+
+.upcoming-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.upcoming-meta {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* The badge keeps its shape and sits on one line */
+.upcoming-item .badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* The "no upcoming deadlines" message sits at the bottom of its card.
+   (An id selector, because that paragraph has no class.) */
+#upcoming-empty {
+  margin-bottom: 0;
+}
+
+
+/* ---------- 4. VIEW TABS ----------
+   A "segmented control": four buttons on a grey track, with the chosen
+   one drawn as a white pill. JavaScript (7.4) moves the "active" class.
+   On phones the group takes a whole row of the toolbar. If the screen
+   is VERY narrow, flex-wrap lets the buttons drop to a second line
+   instead of overflowing. */
+.filter-tabs {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background-color: var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.filter-tab {
+  flex: 1 1 auto;                /* the four buttons share the row */
+  padding: 0.45rem 0.5rem;
+  font-family: inherit;          /* buttons ignore the page font unless told */
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  background-color: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.filter-tab:hover {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.filter-tab.active {
+  color: var(--primary);
+  background-color: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.filter-tab:focus-visible {
+  outline: 3px solid var(--primary-ring);
+  outline-offset: 2px;
+}
+
+
+/* ---------- 5. TASK LIST ----------
+   The list is ONE card holding one row per task. The card normally has
+   padding all round (from .card in style.css). Here we remove it, so
+   each row's lines and coloured edge can reach the card's edges.
+   tasks.css loads after style.css, so with equal specificity it wins. */
+.task-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One task. On phones it has four stacked parts:
+       [☐]  Title, details and deadline text
+            Priority and status badges
+            [      Edit      ][     Delete     ]
+   "." in the area names means "an empty cell". */
+.task-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "check info"
+    ".     badges"
+    ".     actions";
+  align-items: start;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  /* The coloured edge. It is transparent by default, and the state
+     classes below give it a colour. A transparent border always keeps
+     its width, so rows never shift sideways when the colour changes. */
+  border-left: 4px solid transparent;
+  transition: background-color var(--transition);
+}
+
+.task-item:hover {
+  background-color: var(--bg);
+}
+
+/* Round the first and last rows to match the card (minus its 1px border),
+   so the hover colour never pokes out of the corners. */
+.task-item:first-child {
+  border-top-left-radius: calc(var(--radius) - 1px);
+  border-top-right-radius: calc(var(--radius) - 1px);
+}
+
+.task-item:last-child {
+  border-bottom: none;
+  border-bottom-left-radius: calc(var(--radius) - 1px);
+  border-bottom-right-radius: calc(var(--radius) - 1px);
+}
+
+/* Inside a row, spacing comes from "gap", so remove default paragraph margins */
+.task-item p {
+  margin: 0;
+}
+
+/* ----- The state of a task. JavaScript sets "task-" + the status
+         name from getTaskStatus(): overdue, today, soon, later or
+         completed. ----- */
+.task-overdue   { border-left-color: var(--danger); }
+.task-today     { border-left-color: #f59e0b; }   /* brighter amber: --warning is dark because it is meant for text */
+.task-soon      { border-left-color: #fcd34d; }   /* paler amber */
+.task-completed { border-left-color: var(--success); }
+/* .task-later has no rule on purpose: no colour means "nothing urgent" */
+
+/* A finished task: crossed out and greyed, so it recedes */
+.task-completed .task-title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+/* ----- The parts of a row ----- */
+.task-check {
+  grid-area: check;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--primary);   /* tick colour matches the app */
+  cursor: pointer;
+}
+
+.task-check:focus-visible {
+  outline: 3px solid var(--primary-ring);
+  outline-offset: 2px;
+}
+
+.task-info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;                    /* lets a long title wrap instead of stretching the row */
+}
+
+.task-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.task-meta {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* "Overdue by 2 days" and so on. The colour classes use the same colour
+   words as badges, messages and progress bars. */
+.task-deadline {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.deadline-danger  { color: var(--danger); }
+.deadline-warning { color: var(--warning); }
+.deadline-success { color: var(--success); }
+.deadline-info    { color: var(--info); }
+
+.task-badges {
+  grid-area: badges;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* On phones the two buttons share the last line equally (easy to tap) */
+.task-actions {
+  grid-area: actions;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.task-actions .btn {
+  flex: 1;
+}
+
+
+/* ---------- 6. WIDER SCREENS: 600px and up ---------- */
+@media (min-width: 600px) {
+
+  /* Tabs stop stretching and take only the room they need */
+  .filter-tabs {
+    flex: 0 0 auto;
+  }
+
+  .filter-tab {
+    padding: 0.45rem 1rem;
+  }
+
+  /* Task row: the badges sit under the details, and the buttons move to
+     the right, centred vertically across both lines. */
+  .task-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "check info   actions"
+      "check badges actions";
+    column-gap: var(--space-4);
+  }
+
+  .task-actions {
+    align-self: center;
+    justify-content: flex-end;
+  }
+
+  .task-actions .btn {
+    flex: 0 0 auto;               /* buttons go back to their natural width */
+  }
+}

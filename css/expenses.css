@@ -87,12 +87,6 @@
 
 /* ---------- 3. HISTORY LIST ---------- */
 
-/* The "Showing 3 expenses · ₹540.50" text beside the filter.
-   padding-bottom centres it against the filter's input. */
-.results-summary {
-  margin: 0;
-  padding-bottom: 0.65rem;
-}
 
 .expense-list {
   display: flex;
@@ -243,9 +237,5 @@
     flex: 0 0 auto;               /* buttons go back to their natural width */
   }
 
-  /* Put the "Showing…" text at the right end of the filter row */
-  .results-summary {
-    margin-left: auto;
-    text-align: right;
-  }
+  
 }
