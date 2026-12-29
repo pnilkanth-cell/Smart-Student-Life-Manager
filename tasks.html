@@ -207,6 +207,79 @@
 
   </div>
 
+    <!-- ===== EDIT POP-UP =====
+       Hidden until JavaScript calls showModal(). Save errors appear in
+       the red box INSIDE it, because the page alert would be hidden
+       behind the pop-up. Keep that div completely empty. -->
+  <dialog class="modal" id="edit-dialog" aria-labelledby="edit-dialog-title">
+    <form id="edit-form" novalidate>
+      <h2 id="edit-dialog-title">Edit Task</h2>
+
+      <div class="alert alert-danger" id="edit-alert" role="alert"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-title">Task title</label>
+        <input class="form-control" type="text" id="edit-title"
+               maxlength="80" autocomplete="off">
+        <small class="form-error"></small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="edit-type">Type</label>
+          <!-- JavaScript fills this from TASK_TYPES -->
+          <select class="form-control" id="edit-type"></select>
+          <small class="form-error"></small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-priority">Priority</label>
+          <!-- JavaScript fills this from TASK_PRIORITIES -->
+          <select class="form-control" id="edit-priority"></select>
+          <small class="form-error"></small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-subject">Subject (optional)</label>
+        <!-- Uses the SAME suggestion list as the add form (list="...") -->
+        <input class="form-control" type="text" id="edit-subject"
+               list="subject-suggestions" maxlength="50" autocomplete="off">
+        <small class="form-error"></small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-deadline">Deadline</label>
+        <input class="form-control" type="date" id="edit-deadline"
+               min="2000-01-01" max="2100-12-31">
+        <small class="form-error"></small>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="edit-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== DELETE CONFIRMATION POP-UP =====
+       The warning text is written by JavaScript, because it includes the
+       task's title. Cancel is FIRST and has "autofocus", so an
+       accidental Enter cancels instead of deleting. -->
+  <dialog class="modal" id="delete-dialog"
+          aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-text">
+    <h2 id="delete-dialog-title">Delete Task?</h2>
+
+    <p id="delete-dialog-text"></p>
+
+    <div class="alert alert-danger" id="delete-alert" role="alert"></div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="delete-cancel" autofocus>Cancel</button>
+      <button type="button" class="btn btn-danger" id="delete-confirm">Yes, Delete</button>
+    </div>
+  </dialog>
+  
   <script src="js/storage.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/common.js"></script>
