@@ -695,3 +695,72 @@ body:has(dialog[open]) {
     text-align: right;
   }
 }
+
+/* ==========================================================
+   13. SUMMARY NOTES AND UPCOMING DEADLINES
+   Used by the Task page and the Dashboard.
+   ========================================================== */
+
+/* The small grey line under a summary number ("0% of all tasks") */
+.stat-note {
+  margin: var(--space-1) 0 0;
+}
+
+
+/* ---------- Upcoming deadlines list ----------
+   One row per task: title and details on the left, a badge on the right. */
+
+/* The <ul> normally has bullets and an indent. We remove both. */
+.upcoming-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upcoming-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* No line under the last row, and no wasted space at the bottom of the card */
+.upcoming-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.upcoming-item p {
+  margin: 0;
+}
+
+/* min-width: 0 lets a long title wrap instead of pushing the badge away */
+.upcoming-info {
+  min-width: 0;
+}
+
+.upcoming-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.upcoming-meta {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* The badge keeps its shape and sits on one line */
+.upcoming-item .badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* The "no upcoming deadlines" message sits at the bottom of its card.
+   (An id selector, because that paragraph has no class. Both pages use
+   the same id.) */
+#upcoming-empty {
+  margin-bottom: 0;
+}

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard – Smart Student Life Manager</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body>
 
@@ -47,12 +48,132 @@
       <span class="topbar-date" id="today-date"></span>
     </header>
 
-    <main class="content">
-      <!-- Placeholder: replaced with real dashboard cards in Step 8 -->
-      <div class="card">
-        <h2>Dashboard</h2>
-        <p class="text-muted">Summary cards will appear here in Step 8.</p>
+        <main class="content">
+
+      <p class="text-muted dashboard-intro">Your attendance, spending and deadlines at a glance.</p>
+
+      <!-- Welcome card: JavaScript (8.3) shows it ONLY when you have no
+           data at all. The "hidden" attribute keeps it invisible for now. -->
+      <div class="card welcome-card" id="welcome-card" hidden>
+        <h2>Welcome to Student Life Manager 👋</h2>
+        <p>Nothing here yet. Pick a module under Quick Access to add your first subject, expense or task, and this page will fill up by itself.</p>
       </div>
+
+      <!-- ===== 1. SUMMARY STRIP =====
+           TEMPORARY SAMPLE NUMBERS: JavaScript (8.3) replaces them with
+           your real data (the ids are its "handles"). The numbers match
+           our earlier tests. -->
+      <section class="stats-grid" aria-label="Dashboard summary">
+        <div class="card">
+          <p class="stat-label">Total Subjects</p>
+          <p class="stat-value" id="stat-subjects">5</p>
+          <p class="stat-note text-muted text-sm" id="stat-subjects-note">Tracked in Attendance</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Overall Attendance</p>
+          <p class="stat-value" id="stat-attendance">70.7%</p>
+          <p class="stat-note text-muted text-sm" id="stat-attendance-note">2 subjects below target</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Monthly Expenses</p>
+          <p class="stat-value" id="stat-expenses">₹1,110.50</p>
+          <p class="stat-note text-muted text-sm" id="stat-expenses-note">5 transactions in December 2026</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Pending Assignments</p>
+          <p class="stat-value" id="stat-assignments">5</p>
+          <!-- Two spans, so the red overdue part can disappear when it is
+               zero. Keep each one on its own line with nothing between. -->
+          <p class="stat-note text-muted text-sm"><span id="stat-personal-note">+ 2 personal tasks</span><span class="note-danger" id="stat-overdue-note"> · 1 overdue</span></p>
+        </div>
+      </section>
+
+      <!-- ===== 2. TWO PANELS: UPCOMING DEADLINES AND QUICK ACCESS ===== -->
+      <div class="dashboard-grid">
+
+        <section class="page-section">
+          <div class="panel-header">
+            <h2>Upcoming Deadlines</h2>
+            <a class="panel-link" href="tasks.html">View all tasks →</a>
+          </div>
+
+          <div class="card">
+            <p class="text-muted text-sm">Your next pending tasks, soonest first.</p>
+
+            <!-- Shown by JavaScript (8.3) when nothing is coming up -->
+            <p class="text-muted" id="upcoming-empty" hidden>No upcoming deadlines. Nothing is due soon!</p>
+
+            <ul class="upcoming-list" id="upcoming-list">
+
+              <!-- TEMPORARY SAMPLE ROWS: they let us style the panel.
+                   We delete them in 8.3. -->
+              <li class="upcoming-item">
+                <div class="upcoming-info">
+                  <p class="upcoming-title">Chemistry quiz prep</p>
+                  <p class="upcoming-meta">📘 Chemistry · 6 Dec 2026</p>
+                </div>
+                <span class="badge badge-warning">Due today</span>
+              </li>
+              <li class="upcoming-item">
+                <div class="upcoming-info">
+                  <p class="upcoming-title">Buy lab coat</p>
+                  <p class="upcoming-meta">👤 Personal · 7 Dec 2026</p>
+                </div>
+                <span class="badge badge-warning">Due tomorrow</span>
+              </li>
+              <li class="upcoming-item">
+                <div class="upcoming-info">
+                  <p class="upcoming-title">History project</p>
+                  <p class="upcoming-meta">📘 History · 20 Dec 2026</p>
+                </div>
+                <span class="badge badge-info">Due in 14 days</span>
+              </li>
+
+            </ul>
+          </div>
+        </section>
+
+        <section class="page-section">
+          <div class="panel-header">
+            <h2>Quick Access</h2>
+          </div>
+
+          <div class="quick-grid">
+
+            <!-- Each card is ONE link. The status lines are temporary samples:
+                 JavaScript (8.3) fills them from your data. -->
+            <a class="card quick-card" href="attendance.html">
+              <span class="quick-icon" aria-hidden="true">📅</span>
+              <div class="quick-body">
+                <h3 class="quick-title">Attendance</h3>
+                <p class="quick-status" id="quick-attendance-status">5 subjects · 2 below target</p>
+              </div>
+              <span class="quick-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a class="card quick-card" href="expenses.html">
+              <span class="quick-icon" aria-hidden="true">💰</span>
+              <div class="quick-body">
+                <h3 class="quick-title">Expenses</h3>
+                <p class="quick-status" id="quick-expenses-status">₹180 spent today</p>
+              </div>
+              <span class="quick-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a class="card quick-card" href="tasks.html">
+              <span class="quick-icon" aria-hidden="true">📝</span>
+              <div class="quick-body">
+                <h3 class="quick-title">Assignments &amp; Tasks</h3>
+                <p class="quick-status" id="quick-tasks-status">7 pending · 1 overdue</p>
+              </div>
+              <span class="quick-arrow" aria-hidden="true">→</span>
+            </a>
+
+          </div>
+        </section>
+
+      </div>
+
     </main>
 
   </div>

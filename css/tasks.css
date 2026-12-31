@@ -18,10 +18,6 @@
 
 /* ---------- 1. SUMMARY CARDS ---------- */
 
-/* The small grey line under a number ("0% of all tasks") */
-.stat-note {
-  margin: var(--space-1) 0 0;
-}
 
 /* JavaScript (7.4) adds this class to the Overdue number when it is
    above 0. It has no rule of its own for colour in style.css, so there
@@ -41,61 +37,6 @@
 }
 
 
-/* ---------- 3. UPCOMING DEADLINES ---------- */
-
-/* The <ul> normally has bullets and an indent. We remove both. */
-.upcoming-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.upcoming-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--border);
-}
-
-/* No line under the last row, and no wasted space at the bottom of the card */
-.upcoming-item:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.upcoming-item p {
-  margin: 0;
-}
-
-/* min-width: 0 lets a long title wrap instead of pushing the badge away */
-.upcoming-info {
-  min-width: 0;
-}
-
-.upcoming-title {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.upcoming-meta {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  overflow-wrap: anywhere;
-}
-
-/* The badge keeps its shape and sits on one line */
-.upcoming-item .badge {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-/* The "no upcoming deadlines" message sits at the bottom of its card.
-   (An id selector, because that paragraph has no class.) */
-#upcoming-empty {
-  margin-bottom: 0;
-}
 
 
 /* ---------- 4. VIEW TABS ----------
