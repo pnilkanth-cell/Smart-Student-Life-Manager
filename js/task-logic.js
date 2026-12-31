@@ -352,3 +352,28 @@ function buildSubjectSuggestions(subjectNames, tasks) {
     return a.localeCompare(b, "en", { sensitivity: "base" });
   });
 }
+
+
+
+
+// ---------- 9. DASHBOARD HELPERS ----------
+
+// How many PENDING tasks each type has, e.g. { assignment: 3, personal: 2 }.
+// Every type in TASK_TYPES is always present (0 if it has none), so the
+// dashboard can read counts.assignment without checking first.
+function countPendingByType(tasks) {
+  const counts = {};
+
+  TASK_TYPES.forEach(function (type) {
+    counts[type.key] = 0;
+  });
+
+  tasks.forEach(function (task) {
+    // The second part skips a task of an unknown type instead of crashing
+    if (!task.completed && counts[task.type] !== undefined) {
+      counts[task.type]++;
+    }
+  });
+
+  return counts;
+}
