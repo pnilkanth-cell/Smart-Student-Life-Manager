@@ -1,125 +1,22 @@
 // ==========================================================
-// attendance.js — Attendance Manager
+// attendance.js — Attendance Manager page
 //
-// Sections:
-//   1. Settings
-//   2. Calculations (only math, nothing about the page)
-//   3. Limits and page elements
-//   4. Data (loading and checking saved subjects)
-//   5. Showing things on the page
-//   6. The add-subject form
-//   7. CARD BUTTONS: ATTENDED AND MISSED
-//   8. Edit subject (pop-up window)
-//   9. DELETE SUBJECT (CONFIRMATION POP-UP)
+// The rules and calculations (percentage, lectures needed, status,
+// loading and checking saved subjects) live in attendance-logic.js.
+// This file connects them to the page: the form, the cards and the buttons.
+//
+// Needs these scripts loaded BEFORE it (see the bottom of attendance.html):
+//   storage.js, utils.js, common.js, attendance-logic.js
+//
+// Sections (1 and 2, the settings and calculations, moved to attendance-logic.js):
+//    3. Limits and page elements
+//    4. Data (the saved subjects list)
+//    5. Showing things on the page
+//    6. The add-subject form
+//    7. Card buttons: attended and missed
+//    8. Edit subject (pop-up window)
+//    9. Delete subject (confirmation pop-up)
 //   10. Start-up
-//
-// ==========================================================
-
-
-// ---------- 1. SETTINGS ----------
-const DEFAULT_TARGET = 75;   // target % used when a subject has none
-const WARNING_MARGIN = 5;    // "close to limit" = within 5 points above target
-
-
-// ---------- 2. CALCULATIONS ----------
-// These functions take plain numbers and return plain results.
-// They don't touch the page or LocalStorage, so they are easy to test.
-// Dashboard (Step 8) will reuse them too.
-
-// Attendance percentage, rounded DOWN to one decimal. Example: 66.6
-function calculatePercentage(attended, missed) {
-  const total = attended + missed;
-
-  // Avoid dividing by zero when no lectures are recorded yet
-  if (total === 0) {
-    return 0;
-  }
-
-  // Multiply first, divide last: this keeps the math exact
-  return Math.floor((attended * 1000) / total) / 10;
-}
-
-
-// How many lectures in a row must be attended to reach the target?
-//   0     → already at or above the target
-//   null  → impossible (a 100% target after a missed lecture)
-//   other → the number of lectures needed
-function calculateLecturesNeeded(attended, missed, target) {
-  const total = attended + missed;
-
-  // Already at or above the target. We compare "attended × 100" with
-  // "target × total" instead of using percentages, so there are no
-  // decimal rounding errors.
-  if (attended * 100 >= target * total) {
-    return 0;
-  }
-
-  // Dividing by (100 − target) would divide by zero when target is 100
-  if (target >= 100) {
-    return null;
-  }
-
-  // Math.ceil rounds UP: you can't attend half a lecture
-  return Math.ceil((target * total - 100 * attended) / (100 - target));
-}
-
-// How many more lectures can be missed while staying at or above the target?
-//   0     → already below the target, or exactly on it (no room to miss)
-//   other → the number of lectures that can safely be missed
-function calculateSafeMisses(attended, missed, target) {
-  const total = attended + missed;
-
-  // Below the target: no lectures can be missed safely.
-  // (Same whole-number comparison as the other functions, so no
-  //  decimal rounding errors.)
-  if (attended * 100 < target * total) {
-    return 0;
-  }
-
-  // Math.floor rounds DOWN: you can't safely miss half a lecture.
-  // target is always 1 to 100, so we never divide by zero here.
-  return Math.floor((attended * 100 - target * total) / target);
-}
-
-
-// Returns "none", "danger", "warning" or "safe" (see the status table)
-function getAttendanceStatus(attended, missed, target) {
-  const total = attended + missed;
-
-  if (total === 0) {
-    return "none";
-  }
-
-  // Below the target
-  if (attended * 100 < target * total) {
-    return "danger";
-  }
-
-  // At or above the target, but within WARNING_MARGIN points of it.
-  // "attended < total" means below 100%, so a perfect record is "safe".
-  if (attended * 100 < (target + WARNING_MARGIN) * total && attended < total) {
-    return "warning";
-  }
-
-  return "safe";
-}
-
-
-// Overall percentage across ALL subjects (total attended ÷ total lectures)
-function calculateOverallPercentage(subjects) {
-  let totalAttended = 0;
-  let totalMissed = 0;
-
-  subjects.forEach(function (subject) {
-    totalAttended += subject.attended;
-    totalMissed += subject.missed;
-  });
-
-  return calculatePercentage(totalAttended, totalMissed);
-}
-
-// ==========================================================
-// NEW IN 5.4 — everything below goes UNDER the calculations
 // ==========================================================
 
 
@@ -146,21 +43,21 @@ const subjectList = document.getElementById("subject-list");
 // Checks that one saved item really looks like a subject. If the saved
 // data was damaged or edited by hand, bad items are skipped instead of
 // crashing the page with errors like "NaN%".
-function isValidSubject(item) {
-  return item !== null                       // typeof null is "object", so check it first
-    && typeof item === "object"
-    && typeof item.id === "string"
-    && typeof item.name === "string" && item.name.trim() !== ""
-    && Number.isInteger(item.attended) && item.attended >= 0
-    && Number.isInteger(item.missed) && item.missed >= 0
-    && Number.isInteger(item.target) && item.target >= 1 && item.target <= 100;
-}
+// function isValidSubject(item) {
+//   return item !== null                       // typeof null is "object", so check it first
+//     && typeof item === "object"
+//     && typeof item.id === "string"
+//     && typeof item.name === "string" && item.name.trim() !== ""
+//     && Number.isInteger(item.attended) && item.attended >= 0
+//     && Number.isInteger(item.missed) && item.missed >= 0
+//     && Number.isInteger(item.target) && item.target >= 1 && item.target <= 100;
+// }
 
 // "subjects" is the ONE list the whole page works with.
 // It is loaded from LocalStorage when the page opens, and every change
 // we make later is saved back with saveData().
 // ("let" instead of "const" because we will replace the whole list.)
-let subjects = loadData(STORAGE_KEYS.subjects).filter(isValidSubject);
+let subjects = loadSubjects();
 
 // Is there already a subject with this name? Ignores capital letters,
 // so "maths" and "Maths" count as the same. ignoreId is for editing
@@ -285,25 +182,17 @@ function renderSubjects() {
 }
 
 // Fills the three summary cards at the top
+// Fills the three summary cards at the top
 function renderSummary() {
   statTotalSubjects.textContent = subjects.length;
 
   // Show a dash until at least one lecture has been recorded
-  const hasLectures = subjects.some(function (subject) {
-    return subject.attended + subject.missed > 0;
-  });
-  statOverall.textContent = hasLectures
+  statOverall.textContent = hasRecordedLectures(subjects)
     ? calculateOverallPercentage(subjects) + "%"
     : "–";
 
-  // Count subjects whose status is "danger" (below their own target)
-  let belowTarget = 0;
-  subjects.forEach(function (subject) {
-    if (getAttendanceStatus(subject.attended, subject.missed, subject.target) === "danger") {
-      belowTarget++;
-    }
-  });
-  statBelowTarget.textContent = belowTarget;
+  // Subjects below their own target. The dashboard uses the same helper.
+  statBelowTarget.textContent = countSubjectsBelowTarget(subjects);
 }
 
 // One function that refreshes everything. After ANY change to the
